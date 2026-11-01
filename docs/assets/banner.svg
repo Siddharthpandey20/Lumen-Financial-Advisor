@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Lumen: AI-assisted personal finance tracking">
+  <rect width="1280" height="320" fill="#111111"/>
+  <g transform="translate(860,70)">
+    <rect width="320" height="180" rx="14" fill="#1c1c1c" stroke="#3a3324" stroke-width="2"/>
+    <text x="22" y="40" fill="#d4af37" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600">FRESHMART SUPERMARKET</text>
+    <line x1="22" y1="56" x2="298" y2="56" stroke="#3a3324" stroke-dasharray="4 4"/>
+    <text x="22" y="86" fill="#a3a3a3" font-family="Consolas, Menlo, monospace" font-size="14">category   Groceries</text>
+    <text x="22" y="112" fill="#a3a3a3" font-family="Consolas, Menlo, monospace" font-size="14">paid via   UPI</text>
+    <text x="22" y="150" fill="#f5f5f5" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" font-weight="700">&#8377;1,159.20</text>
+  </g>
+  <text x="72" y="140" fill="#f5f5f5" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="56" font-weight="700">Lumen</text>
+  <rect x="72" y="166" width="64" height="4" fill="#d4af37"/>
+  <text x="72" y="212" fill="#a3a3a3" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22">Receipts, emails and manual entries turned into categorised,</text>
+  <text x="72" y="242" fill="#a3a3a3" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="22">searchable transactions you can question in plain language</text>
+</svg>
