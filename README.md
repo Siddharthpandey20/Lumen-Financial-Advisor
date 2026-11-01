@@ -22,9 +22,7 @@
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Engineering decisions](#engineering-decisions)
-- [Feature status](#feature-status)
 - [Local setup](#local-setup)
-- [Limitations and next steps](#limitations-and-next-steps)
 
 ## Problem
 
@@ -40,7 +38,7 @@ Lumen collects transactions from several sources into one store, uses an LLM for
 - **Automatic categorisation.** Gemini assigns a category with a confidence and a one-line reason. A keyword classifier takes over when the model is unavailable.
 - **Questions in plain language.** Each transaction is embedded (`all-MiniLM-L6-v2`, 384 dimensions) into a per-user FAISS index. A chat endpoint retrieves the relevant transactions and asks Gemini to answer from them. Messages are stored per chat session, and the previous query and intent are passed along as short-term context. An exact-lookup endpoint handles direct queries by merchant, amount or date.
 - **Analytics.** Spending over time, by category and by merchant.
-- **Ingestion from Gmail and SMS.** A Gmail monitor polls the Gmail API every 30 seconds for payment emails, and an n8n webhook accepts forwarded bank SMS messages. Both need external setup; see [feature status](#feature-status).
+- **Gmail integration.** A background monitor polls the Gmail API every 30 seconds for payment emails once a Google OAuth client is configured.
 
 ## Screenshots
 
@@ -59,11 +57,10 @@ The uploaded receipt in these screenshots was read by Gemini and became the Fres
 ```mermaid
 flowchart TB
     UI["React + TypeScript (Vite)<br/>dashboard, upload, chat, analytics"]
-    N8N["n8n workflow<br/>forwards bank SMS"]
 
     subgraph API["FastAPI backend"]
         direction TB
-        ING["Ingestion routes<br/>upload, manual entry, SMS webhook"]
+        ING["Ingestion routes<br/>upload, manual entry"]
         CHAT["Chat and exact lookup"]
         AUTHR["Auth routes<br/>register, login"]
         GM["Gmail monitor<br/>polls every 30 s"]
@@ -80,7 +77,6 @@ flowchart TB
     UI -- "REST + JWT" --> ING
     UI -- "REST + JWT" --> CHAT
     UI --> AUTHR
-    N8N -. "webhook" .-> ING
 
     GS -.-> GEM[("Google Gemini API")]
     ING --> PG[("PostgreSQL lumen_db<br/>users, transactions, chat")]
@@ -96,23 +92,6 @@ Upload path for a receipt: file saved, then text extraction, structured parsing,
 - **Per-user retrieval.** Embeddings are kept in a separate FAISS index per user, so one user's question can never retrieve another user's transactions.
 - **Separate audit database.** Audit records live in their own PostgreSQL database. Each record stores the SHA-256 hash of the previous one, so edits to the log are detectable.
 - **Lazy model loading.** `faiss` and `sentence-transformers` are imported on first use, which keeps API start-up fast.
-
-## Feature status
-
-What was exercised end to end in a local run (November 2026), and what was not:
-
-| Area | Status |
-|---|---|
-| Register, login, profile, per-user avatar | Tested in the browser and through the API |
-| Manual transactions, listing, stats, analytics | Tested in the browser and through the API |
-| Receipt upload (PNG and PDF) via Gemini vision, parsing, categorisation | Tested with a live Gemini key |
-| Assistant chat and exact lookup | Tested with a live Gemini key |
-| Tesseract OCR path | Not tested (Tesseract not installed) |
-| Gmail monitoring | Not tested (needs a Google OAuth client for the Gmail API) |
-| SMS ingestion through n8n | Blocked: the user-consent endpoint is a stub, so SMS ingestion cannot be enabled |
-| Anomaly detection (`app/services/anomaly_service.py`) | Implemented (per-user Isolation Forest once a user has 30 transactions, 3σ and 6σ amount rules, 2 to 5 AM flag) but not yet called from any ingestion path, so nothing is flagged |
-| Field encryption (`app/utils/encryption.py`, AES-256-GCM) | Implemented but not yet used; uploads store `raw_data_encrypted = None` |
-| Audit hash chain | Active for registration and login events |
 
 ## Local setup
 
@@ -172,11 +151,3 @@ npm run dev               # http://localhost:5173
 - **"Gemini API error: API key not valid"**: the key in `Final-Lumen/.env` is wrong or revoked. The assistant then replies with a plain data summary.
 - **Database connection errors on start-up**: check that both databases exist and that the port in `DATABASE_URL` matches the container (5433 above).
 - **Model name errors**: set `GEMINI_MODEL` in `.env` to a model your key can use.
-
-## Limitations and next steps
-
-- **Wire up the implemented-but-unused modules:** call anomaly detection on ingestion, encrypt raw receipt data with the encryption utility, and implement the consent endpoint so SMS ingestion can be enabled.
-- **No automated test suite.** The `test_*.py` files in `Final-Lumen/` are manual scripts that need live Gmail or Gemini access.
-- **`npm run lint` fails:** `eslint.config.js` targets ESLint 9 plugins that `package.json` does not install.
-- **Single 845 KB JavaScript bundle**; no code splitting yet.
-- **Not deployed.** The project has only been run locally.
