@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     
     # Gemini API
     GEMINI_API_KEY: str
+    # gemini-1.5-flash was retired by Google; the alias tracks the current Flash model
+    GEMINI_MODEL: str = "gemini-flash-latest"
     
     # Encryption
     MASTER_ENCRYPTION_KEY: str

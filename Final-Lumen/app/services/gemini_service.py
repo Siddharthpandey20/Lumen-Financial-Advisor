@@ -21,12 +21,12 @@ class GeminiService:
     """Google Gemini AI Service for classification and RAG"""
     
     def __init__(self):
-        # Use gemini-1.5-flash-latest (stable) instead of experimental models
+        # Model name comes from GEMINI_MODEL in settings
         # Fallback to basic responses if API fails
         try:
-            self.model = genai.GenerativeModel('gemini-1.5-flash')
-            self.chat_model = genai.GenerativeModel('gemini-1.5-flash')
-            logger.info("Gemini models initialized with gemini-1.5-flash")
+            self.model = genai.GenerativeModel(settings.GEMINI_MODEL)
+            self.chat_model = genai.GenerativeModel(settings.GEMINI_MODEL)
+            logger.info(f"Gemini models initialized with {settings.GEMINI_MODEL}")
         except Exception as e:
             logger.error(f"Failed to initialize Gemini models: {e}")
             self.model = None
