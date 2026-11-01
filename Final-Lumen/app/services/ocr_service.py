@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 import re
 import os
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
 from datetime import datetime
 import dateparser
 import logging
@@ -38,6 +38,19 @@ else:
         logger.warning("Tesseract not found. OCR functionality will be limited. Please install from: https://github.com/UB-Mannheim/tesseract/wiki")
 
 
+def _tesseract_available() -> bool:
+    try:
+        pytesseract.get_tesseract_version()
+        return True
+    except Exception:
+        return False
+
+
+TESSERACT_AVAILABLE = _tesseract_available()
+if not TESSERACT_AVAILABLE:
+    logger.warning("Tesseract unavailable: receipt text will be read with Gemini vision instead")
+
+
 class OCRService:
     """OCR and Document Parsing Service"""
     
@@ -63,12 +76,17 @@ class OCRService:
             return cv2.imread(image_path)
     
     @staticmethod
-    def extract_text(image_path: str) -> Tuple[str, float]:
+    def extract_text(image_path: str) -> Tuple[str, Optional[float]]:
         """
-        Extract text from image using Tesseract OCR
-        
+        Extract text from image using Tesseract OCR.
+
+        PDFs, and images when Tesseract is not installed, are read with Gemini
+        vision instead. Gemini gives no confidence score, so that path returns None.
+
         Returns: (extracted_text, confidence_score)
         """
+        if image_path.lower().endswith(".pdf") or not TESSERACT_AVAILABLE:
+            return OCRService.extract_text_with_gemini(image_path)
         try:
             # Preprocess image
             processed_img = OCRService.preprocess_image(image_path)
@@ -91,6 +109,28 @@ class OCRService:
             logger.error(f"OCR error: {e}")
             return "", 0.0
     
+    @staticmethod
+    def extract_text_with_gemini(file_path: str) -> Tuple[str, Optional[float]]:
+        """Transcribe a receipt image or PDF with Gemini's multimodal model."""
+        import mimetypes
+        import google.generativeai as genai
+        try:
+            mime_type = mimetypes.guess_type(file_path)[0] or "image/jpeg"
+            with open(file_path, "rb") as f:
+                data = f.read()
+            model = genai.GenerativeModel(settings.GEMINI_MODEL)
+            response = model.generate_content([
+                {"mime_type": mime_type, "data": data},
+                "Transcribe all text on this receipt or invoice exactly as printed, "
+                "line by line. Output only the transcribed text.",
+            ])
+            text = (response.text or "").strip()
+            logger.info(f"Gemini vision OCR extracted {len(text)} characters")
+            return text, None
+        except Exception as e:
+            logger.error(f"Gemini vision OCR error: {e}")
+            return "", None
+
     @staticmethod
     def parse_receipt(ocr_text: str) -> Dict:
         """
