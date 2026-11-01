@@ -175,7 +175,7 @@ export default function DashboardPremium() {
     {
       title: 'Total Amount Spent',
       value: totalSpent,
-      prefix: '$',
+      prefix: '₹',
       icon: DollarSign,
       trend: 'neutral' as const,
       trendValue: `${stats?.total_transactions || 0} transactions`,
@@ -183,7 +183,7 @@ export default function DashboardPremium() {
     {
       title: 'Monthly Income',
       value: monthlyIncome,
-      prefix: '$',
+      prefix: '₹',
       icon: TrendingUp,
       trend: 'neutral' as const,
       trendValue: 'Click to edit',
@@ -193,7 +193,7 @@ export default function DashboardPremium() {
     {
       title: 'Monthly Expenses',
       value: monthlyExpenses,
-      prefix: '$',
+      prefix: '₹',
       icon: ArrowDownRight,
       trend: 'neutral' as const,
       trendValue: `Last 30 days`,
@@ -203,9 +203,9 @@ export default function DashboardPremium() {
   const insights = [
     {
       icon: Shield,
-      title: 'No Anomalies Detected',
-      description: 'All transactions appear normal',
-      color: 'text-success',
+      title: stats?.flagged_count ? `${stats.flagged_count} Flagged Transaction${stats.flagged_count === 1 ? '' : 's'}` : 'No Flagged Transactions',
+      description: stats?.flagged_count ? 'Review them on the Pending Reviews page' : 'No transactions are currently flagged for review',
+      color: stats?.flagged_count ? 'text-warning' : 'text-success',
     },
     {
       icon: TrendingUp,
@@ -373,7 +373,7 @@ export default function DashboardPremium() {
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-text-secondary">Monthly Spending</span>
                       <span className="text-text-primary font-semibold">
-                        ${monthlyExpenses.toLocaleString()}
+                        ₹{monthlyExpenses.toLocaleString('en-IN')}
                       </span>
                     </div>
                     <div className="relative h-3 bg-glass-bg rounded-full overflow-hidden">
@@ -405,7 +405,7 @@ export default function DashboardPremium() {
                         >
                           <div className={`w-2 h-2 rounded-full ${colors[index % colors.length]} mb-2`} />
                           <div className="text-sm text-text-secondary mb-1">{category.category || 'Other'}</div>
-                          <div className="text-lg font-bold">${(category.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                          <div className="text-lg font-bold">₹{(category.total || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                         </motion.div>
                       );
                     })}
@@ -496,11 +496,8 @@ export default function DashboardPremium() {
                   <div>
                     <h4 className="font-semibold mb-2">Account Secure</h4>
                     <p className="text-sm text-text-secondary mb-4">
-                      All systems operational. No suspicious activity detected.
+                      Signed in with a JWT session. Data access is scoped to your account.
                     </p>
-                    <div className="text-xs text-text-tertiary">
-                      Last security check: Today at 12:00 PM
-                    </div>
                   </div>
                 </div>
               </GlassCard>

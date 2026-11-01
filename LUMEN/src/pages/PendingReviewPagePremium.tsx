@@ -176,7 +176,7 @@ export default function PendingReviewPagePremium() {
                       </div>
                       <div className="text-right ml-4">
                         <div className={`text-3xl font-bold ${transaction.amount >= 0 ? 'text-success' : 'text-error'}`}>
-                          {transaction.amount >= 0 ? '+' : ''}${Math.abs(transaction.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          ₹{Math.abs(transaction.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </div>
                       </div>
                     </div>

@@ -273,7 +273,7 @@ export default function AIChatAssistant() {
                                 <p className="font-semibold text-white text-base">{tx.merchant || tx.merchant_name || 'Unknown Merchant'}</p>
                                 <p className="text-text-secondary text-sm mt-0.5">{tx.category || 'Uncategorized'}</p>
                               </div>
-                              <p className="font-bold text-cyan text-lg ml-3">${typeof tx.amount === 'number' ? tx.amount.toFixed(2) : parseFloat(tx.amount || 0).toFixed(2)}</p>
+                              <p className="font-bold text-cyan text-lg ml-3">₹{typeof tx.amount === 'number' ? tx.amount.toFixed(2) : parseFloat(tx.amount || 0).toFixed(2)}</p>
                             </div>
                             <p className="text-text-secondary text-xs">{new Date(tx.date).toLocaleDateString()}</p>
                           </motion.div>

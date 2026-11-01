@@ -248,7 +248,7 @@ export default function AnalyticsPage() {
         <StatCard
           title="Total Spent"
           value={totalSpent}
-          prefix="$"
+          prefix="₹"
           icon={DollarSign}
           variant="primary"
         />
@@ -261,7 +261,7 @@ export default function AnalyticsPage() {
         <StatCard
           title="Avg/Day"
           value={avgPerDay}
-          prefix="$"
+          prefix="₹"
           icon={TrendingUp}
           variant="warning"
         />
@@ -341,7 +341,7 @@ export default function AnalyticsPage() {
                   <span className="font-medium">{category.name}</span>
                 </div>
                 <div className="text-right">
-                  <div className="font-bold">${category.value}</div>
+                  <div className="font-bold">₹{category.value}</div>
                   <div className="text-sm text-text-secondary">
                     {((category.value / totalSpent) * 100).toFixed(0)}%
                   </div>
@@ -370,7 +370,7 @@ export default function AnalyticsPage() {
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-semibold">{merchant.name}</span>
-                  <span className="font-bold">${merchant.amount.toFixed(2)}</span>
+                  <span className="font-bold">₹{merchant.amount.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 bg-bg-tertiary rounded-full h-2 overflow-hidden">
@@ -400,7 +400,7 @@ export default function AnalyticsPage() {
         
         <div className="mb-6">
           <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-3xl font-bold">${forecastTotal}</span>
+            <span className="text-3xl font-bold">₹{forecastTotal}</span>
             <span className="text-text-secondary">± $85</span>
           </div>
           <ProgressBar
@@ -423,7 +423,7 @@ export default function AnalyticsPage() {
             >
               <span className="text-text-secondary">• {item.category}</span>
               <div className="flex items-center gap-2">
-                <span className="font-medium">${item.amount}</span>
+                <span className="font-medium">₹{item.amount}</span>
                 <span
                   className={`text-sm ${
                     item.change === 0

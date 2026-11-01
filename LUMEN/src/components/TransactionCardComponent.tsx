@@ -81,7 +81,7 @@ const TransactionCard: React.FC<TransactionCardProps> = ({
         <div className="flex items-center gap-4 ml-4">
           <div className="text-right">
             <p className={`text-2xl font-bold ${amount >= 0 ? 'text-success' : 'text-error'}`}>
-              {amount >= 0 ? '+' : ''}${Math.abs(amount).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+              ₹{Math.abs(amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
             </p>
           </div>
           <div className={`px-3 py-1 rounded-full text-xs font-medium ${statusBg[status]}`}>
