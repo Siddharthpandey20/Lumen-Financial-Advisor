@@ -8,7 +8,7 @@ import Button from '../components/Button';
 import GlassCard from '../components/GlassCard';
 import { useAuthStore } from '../store/authStore';
 import { API_ENDPOINTS, API_BASE_URL } from '../config/api';
-import { setupGmailForUser, getGmailErrorMessage } from '../services/gmailMonitor';
+import { setupGmailForUser } from '../services/gmailMonitor';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);

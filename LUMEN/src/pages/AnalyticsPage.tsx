@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import StatCard from '../components/StatCard';
 import GlassCard from '../components/GlassCard';
-import ProgressBar from '../components/ProgressBar';
 import PageTransition from '../components/PageTransition';
 import UltraPremiumBackground from '../components/UltraPremiumBackground';
 import MouseGlow from '../components/MouseGlow';
@@ -44,7 +43,7 @@ export default function AnalyticsPage() {
   const [topMerchants, setTopMerchants] = useState<Array<{name: string; amount: number; percentage: number}>>([]);
   
   // Time-range filtered data
-  const [timeRangeTransactions, setTimeRangeTransactions] = useState<any[]>([]);
+  const [, setTimeRangeTransactions] = useState<any[]>([]);
   const [spendingOverTime, setSpendingOverTime] = useState<Array<{date: string; amount: number}>>([]);
   const [categoryData, setCategoryData] = useState<Array<{name: string; value: number; color: string}>>([]);
   const [totalSpent, setTotalSpent] = useState(0);

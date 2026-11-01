@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, TrendingUp, AlertCircle, User, Sparkles, Upload } from 'lucide-react';
+import { LayoutDashboard, TrendingUp, User, Sparkles, Upload } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import Modal from './Modal';
 import ErrorBoundary from './ErrorBoundary';

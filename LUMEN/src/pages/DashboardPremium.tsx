@@ -26,7 +26,7 @@ export default function DashboardPremium() {
   const [recentTransactions, setRecentTransactions] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [monthlyIncome, setMonthlyIncome] = useState<number>(0);
-  const [isLoadingUser, setIsLoadingUser] = useState(true);
+  const [, setIsLoadingUser] = useState(true);
 
   useEffect(() => {
     const token = localStorage.getItem('AUTH_TOKEN');

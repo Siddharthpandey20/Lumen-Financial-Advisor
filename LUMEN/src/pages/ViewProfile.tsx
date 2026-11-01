@@ -7,7 +7,7 @@ import MouseGlow from '../components/MouseGlow';
 import AuthenticatedNav from '../components/AuthenticatedNav';
 import GlassCard from '../components/GlassCard';
 import Button from '../components/Button';
-import { User, Mail, Phone, MapPin, Calendar, Edit } from 'lucide-react';
+import { User, Mail, Phone, Calendar, Edit } from 'lucide-react';
 import { API_ENDPOINTS, getAuthHeaders } from '../config/api';
 
 export default function ViewProfile() {
