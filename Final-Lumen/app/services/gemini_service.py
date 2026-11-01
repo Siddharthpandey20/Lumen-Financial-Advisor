@@ -85,7 +85,7 @@ User's Categories: {', '.join(user_categories)}
 Transaction Details:
 - Merchant: {merchant_name}
 - Amount: ₹{amount}
-- Parsed Fields: {json.dumps(parsed_fields, indent=2)}
+- Parsed Fields: {json.dumps(parsed_fields, indent=2, default=str)}
 
 {f"User History: User typically categorizes similar merchants as: {user_history}" if user_history else ""}
 
