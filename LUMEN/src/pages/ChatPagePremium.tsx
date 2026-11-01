@@ -7,6 +7,7 @@ import PageTransition from '../components/PageTransition';
 import UltraPremiumBackground from '../components/UltraPremiumBackground';
 import MouseGlow from '../components/MouseGlow';
 import AuthenticatedNav from '../components/AuthenticatedNav';
+import { chatService } from '../services/api';
 
 interface Message {
   id: string;
@@ -32,6 +33,7 @@ export default function ChatPagePremium() {
     },
   ]);
   const [input, setInput] = useState('');
+  const [sessionId, setSessionId] = useState<number | undefined>(undefined);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -53,21 +55,30 @@ export default function ChatPagePremium() {
       timestamp: new Date(),
     };
 
+    const text = input;
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: `I understand you're asking about "${input}". Based on your transaction history, I've analyzed the data and here are my insights:\n\n• Your spending patterns show consistency\n• No anomalies detected in recent transactions\n• Your average monthly spending is within budget\n\nWould you like me to provide more detailed analysis?`,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, aiMessage]);
-      setIsTyping(false);
-    }, 1500);
+    // Same RAG chat endpoint as the floating AIChatAssistant (POST /api/v1/chat/message)
+    let content: string;
+    try {
+      const result = await chatService.sendMessage(text, sessionId);
+      if (result.success && result.data) {
+        if (result.data.session_id) setSessionId(result.data.session_id);
+        content = result.data.response || "I couldn't process that request.";
+      } else {
+        content = `Sorry, the assistant is unavailable right now (${result.error || 'unknown error'}).`;
+      }
+    } catch (err) {
+      content = 'Sorry, the assistant could not be reached. Please check that the backend is running.';
+    }
+
+    setMessages((prev) => [
+      ...prev,
+      { id: (Date.now() + 1).toString(), role: 'assistant', content, timestamp: new Date() },
+    ]);
+    setIsTyping(false);
   };
 
   const handleSuggestion = (question: string) => {

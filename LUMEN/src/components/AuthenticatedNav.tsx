@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Sparkles, LayoutDashboard, PlusCircle, BarChart3, LogOut, Eye, Edit } from 'lucide-react';
+import { Sparkles, LayoutDashboard, PlusCircle, BarChart3, LogOut, Eye, Edit, Upload } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { useUploadStore } from '../store/uploadStore';
 import Button from './Button';
 import { API_ENDPOINTS, getAuthHeaders } from '../config/api';
 
@@ -17,6 +18,7 @@ const AuthenticatedNav: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const logout = useAuthStore((state) => state.logout);
+  const openUploadModal = useUploadStore((state) => state.openUploadModal);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const profileButtonRef = useRef<HTMLButtonElement>(null);
@@ -110,6 +112,16 @@ const AuthenticatedNav: React.FC = () => {
               );
             })}
             
+            {/* Opens the global UploadModal (mounted in App.tsx), which posts to /api/v1/ingest/upload */}
+            <button
+              type="button"
+              onClick={openUploadModal}
+              className="flex items-center gap-2 px-4 py-2 rounded-glass text-text-secondary"
+            >
+              <Upload className="w-4 h-4" />
+              <span className="font-medium">Upload</span>
+            </button>
+
             {/* Features and Benefits Links */}
             <a 
               href="#features" 
