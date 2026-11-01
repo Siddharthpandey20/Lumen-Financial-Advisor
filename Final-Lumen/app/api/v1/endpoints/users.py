@@ -13,6 +13,19 @@ router = APIRouter()
 UPLOAD_DIR = Path("uploads/avatars")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+
+def _avatar_url_for(stored):
+    """Turn the avatar value stored on a user record into a URL the frontend can load.
+
+    Upload returns a bare filename, which registration saves on the user. Only that
+    user's own value is used, so one user never sees another user's upload.
+    """
+    if not stored:
+        return None
+    if stored.startswith(("http://", "https://", "/")):
+        return stored
+    return f"/uploads/avatars/{os.path.basename(stored)}"
+
 @router.post("/upload-avatar")
 async def upload_avatar(
     file: UploadFile = File(...)
@@ -42,21 +55,16 @@ async def upload_avatar(
 
 
 @router.get("/avatar/{email}")
-async def get_user_avatar(email: str):
-    """Get user avatar by email - searches uploads folder"""
+async def get_user_avatar(email: str, db: Session = Depends(get_db)):
+    """Get the avatar stored on the user record with this email"""
+    from app.models.user import UserConsumer, UserBusiness
     try:
-        # List all files in uploads folder
-        import glob
-        files = glob.glob(str(UPLOAD_DIR / "*"))
-        
-        # If we find any image, return the first one (you can implement better logic)
-        if files:
-            filename = os.path.basename(files[0])
-            return {"avatar_url": f"/uploads/avatars/{filename}"}
-        
+        for model in (UserConsumer, UserBusiness):
+            user = db.query(model).filter(model.email == email).first()
+            if user:
+                return {"avatar_url": _avatar_url_for(user.avatar_url)}
         return {"avatar_url": None}
-    
-    except Exception as e:
+    except Exception:
         return {"avatar_url": None}
 
 @router.get("/me")
@@ -82,21 +90,8 @@ async def get_current_user_profile(
         "last_active": user.last_active.isoformat() if user.last_active else None,
     }
     
-    # Try to find user's avatar in uploads folder
-    avatar_url = None
-    try:
-        import glob
-        # Look for any image file in uploads/avatars
-        avatar_files = glob.glob(str(UPLOAD_DIR / "*"))
-        if avatar_files:
-            # Use the most recent file
-            avatar_files.sort(key=os.path.getmtime, reverse=True)
-            filename = os.path.basename(avatar_files[0])
-            avatar_url = f"/uploads/avatars/{filename}"
-    except:
-        pass
-    
-    user_data["avatar_url"] = avatar_url
+    # Use the avatar saved on this user's own record
+    user_data["avatar_url"] = _avatar_url_for(user.avatar_url)
     
     # Add type-specific fields
     if user_type == "consumer":
